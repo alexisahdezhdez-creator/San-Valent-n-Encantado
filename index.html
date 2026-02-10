@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arcade Mágico</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap');
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:'Cinzel',serif;
+  background:radial-gradient(circle at top,#14001f,#030006);
+  color:#ffe9b5;
+  overflow:hidden;
+}
+
+/* HUD */
+#hud{
+  position:fixed;
+  top:0;
+  width:100%;
+  text-align:center;
+  padding:6px;
+  background:rgba(0,0,0,.5);
+  font-size:.9em;
+  z-index:99;
+}
+
+#hud span{margin:0 10px;color:#ff9cff}
+
+/* PANEL */
+.panel{
+  width:95%;
+  max-width:430px;
+  height:92vh;
+  margin:40px auto 0;
+  padding:18px;
+  display:none;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  background:rgba(35,10,60,.85);
+  border:2px solid gold;
+  border-radius:22px;
+  box-shadow:0 0 30px rgba(255,120,255,.6);
+  text-align:center;
+  animation:pop .6s ease;
+}
+
+.panel.active{display:flex}
+
+@keyframes pop{
+  from{opacity:0;transform:scale(.9)}
+  to{opacity:1;transform:scale(1)}
+}
+
+h1{font-size:2.1em;text-shadow:0 0 18px violet}
+h2{margin:10px}
+
+button{
+  background:linear-gradient(145deg,#6c2bff,#ff6fd8);
+  border:none;
+  padding:14px 28px;
+  border-radius:40px;
+  color:white;
+  font-size:1.05em;
+  cursor:pointer;
+  box-shadow:0 0 18px hotpink;
+  transition:.2s;
+}
+
+button:hover{transform:scale(1.1)}
+
+.progress{
+  width:80%;
+  height:18px;
+  border:2px solid gold;
+  border-radius:14px;
+  margin:14px;
+  overflow:hidden;
+}
+
+.progress span{
+  display:block;
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#fff38a,#ff4fd8);
+  transition:.3s;
+}
+
+/* fotos */
+.fotos{
+  width:100%;
+  height:55%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.fotos img{
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+  border-radius:18px;
+  box-shadow:0 0 25px violet;
+}
+
+/* RUNA */
+.runa{
+  position:absolute;
+  font-size:2em;
+  cursor:pointer;
+}
+
+/* CONSTELACION */
+.star{
+  position:absolute;
+  width:18px;
+  height:18px;
+  background:white;
+  border-radius:50%;
+  box-shadow:0 0 15px white;
+}
+
+/* ESCUDO */
+#shield{
+  position:absolute;
+  width:80px;
+  height:80px;
+  border:3px solid cyan;
+  border-radius:50%;
+}
+
+/* CORAZON */
+#fallHeart{
+  position:absolute;
+  font-size:2em;
+}
+</style>
+</head>
+
+<body>
+
+<div id="hud">Jugador: <span>Bebesauria</span> | Nivel <span id="nivelHud">1</span>/7</div>
+
+<audio id="music" src="musica.mp3" loop preload="auto"></audio>
+<audio id="hit" src="hit.mp3" preload="auto"></audio>
+
+<!-- INTRO -->
+<div class="panel active" id="intro">
+<h1>📜 Arcade Mágico</h1>
+<p>Bebesauria… siete pruebas te separan del hechizo más importante.</p>
+<button onclick="start()">Comenzar</button>
+</div>
+
+<!-- NIVEL 1 -->
+<div class="panel" id="n1">
+<h2>🪄 Nivel 1 — Hechizos</h2>
+<div class="progress"><span id="bar1"></span></div>
+<button onclick="spellTap()">✨ Lanzar</button>
+</div>
+
+<!-- NIVEL 2 -->
+<div class="panel" id="n2">
+<h2>💗 Nivel 2 — Atrápame</h2>
+<button id="runBtn">💗</button>
+</div>
+
+<!-- NIVEL 3 -->
+<div class="panel" id="n3">
+<h2>🔮 Nivel 3 — Recuerdos</h2>
+<div class="fotos">
+<img id="foto" src="./fotos/1.jpg">
+</div>
+<button onclick="nextFoto()">Siguiente</button>
+</div>
+
+<!-- NIVEL 4 -->
+<div class="panel" id="n4">
+<h2>✨ Nivel 4 — Runas</h2>
+<p>Toca 6 runas.</p>
+</div>
+
+<!-- NIVEL 5 -->
+<div class="panel" id="n5">
+<h2>🌙 Nivel 5 — Constelaciones</h2>
+<p>Toca las estrellas.</p>
+</div>
+
+<!-- NIVEL 6 -->
+<div class="panel" id="n6">
+<h2>🔥 Nivel 6 — Escudo</h2>
+<p>Mueve el círculo para proteger el corazón.</p>
+<div id="shield"></div>
+<div id="fallHeart">❤️</div>
+</div>
+
+<!-- NIVEL 7 -->
+<div class="panel" id="n7">
+<h2>💫 Nivel 7 — Energía Final</h2>
+<div class="progress"><span id="bar7"></span></div>
+<button onclick="finalTap()">✨ Canalizar</button>
+</div>
+
+<!-- FINAL -->
+<div class="panel" id="final">
+<h1>💘</h1>
+<p style="font-size:1.4em">
+Todo este juego existe por una razón…<br>
+porque tú eres mi magia favorita.
+</p>
+<h2>¿Quieres ser mi San Valentín?</h2>
+<button onclick="yesMagic()">💖 SÍ</button>
+</div>
+
+<script>
+const music=document.getElementById("music");
+const hit=document.getElementById("hit");
+let nivel=1;
+
+function show(id){
+ document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ nivelHud.textContent=nivel;
+}
+
+/* START */
+function start(){
+ music.muted=false;
+ music.currentTime=0;
+ music.play().catch(()=>{});
+ nivel=1;
+ show("n1");
+}
+
+/* NIVEL1 */
+let p1=0;
+function spellTap(){
+ p1+=8;
+ bar1.style.width=p1+"%";
+ if(p1>=100){nivel=2;show("n2");}
+}
+
+/* NIVEL2 */
+let p2=0;
+runBtn.onclick=()=>{
+ hit.currentTime=0;
+ hit.play().catch(()=>{});
+ runBtn.style.position="absolute";
+ runBtn.style.left=Math.random()*70+"%";
+ runBtn.style.top=Math.random()*70+"%";
+ p2++;
+ if(p2>=10){nivel=3;show("n3");}
+}
+
+/* NIVEL3 */
+let fotos=["./fotos/1.jpg","./fotos/2.jpg","./fotos/3.jpg"];
+let idx=0;
+function nextFoto(){
+ idx++;
+ if(idx>=fotos.length){nivel=4;show("n4");spawnRunes();}
+ else foto.src=fotos[idx];
+}
+
+/* NIVEL4 */
+let runeCount=0;
+function spawnRunes(){
+ runeCount=0;
+ n4.querySelectorAll(".runa").forEach(r=>r.remove());
+ for(let i=0;i<6;i++){
+  const r=document.createElement("div");
+  r.className="runa";
+  r.textContent="✦";
+  r.style.left=Math.random()*80+"%";
+  r.style.top=Math.random()*70+"%";
+  r.onclick=()=>{
+    r.remove();
+    runeCount++;
+    if(runeCount>=6){nivel=5;show("n5");spawnStars();}
+  }
+  n4.appendChild(r);
+ }
+}
+
+/* NIVEL5 */
+let starCount=0;
+function spawnStars(){
+ starCount=0;
+ n5.querySelectorAll(".star").forEach(s=>s.remove());
+ for(let i=0;i<6;i++){
+  const s=document.createElement("div");
+  s.className="star";
+  s.style.left=Math.random()*80+"%";
+  s.style.top=Math.random()*70+"%";
+  s.onclick=()=>{
+    s.remove();
+    starCount++;
+    if(starCount>=6){nivel=6;show("n6");startShield();}
+  }
+  n5.appendChild(s);
+ }
+}
+
+/* NIVEL6 */
+let shield=document.getElementById("shield");
+let heart=document.getElementById("fallHeart");
+let hY=0;
+let dropping=false;
+
+function startShield(){
+ dropping=true;
+ hY=0;
+ heart.style.top="0px";
+ heart.style.left="50%";
+ document.onmousemove=e=>{
+   shield.style.left=e.clientX-40+"px";
+   shield.style.top=e.clientY-40+"px";
+ };
+ drop();
+}
+
+function drop(){
+ if(!dropping) return;
+ hY+=3;
+ heart.style.top=hY+"px";
+ if(hY<window.innerHeight-160){
+  requestAnimationFrame(drop);
+ }else{
+  dropping=false;
+  nivel=7;show("n7");
+ }
+}
+
+/* NIVEL7 */
+let p7=0;
+function finalTap(){
+ p7+=7;
+ bar7.style.width=p7+"%";
+ if(p7>=100){show("final");}
+}
+
+/* FINAL */
+function yesMagic(){
+ navigator.vibrate?.([300,150,300,150,600]);
+ alert("✨ Hechizo aceptado. San Valentín desbloqueado 💖");
+}
+</script>
+
+</body>
+</html>
